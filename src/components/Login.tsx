@@ -1,13 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../context/AuthContext";
-import { useTheme } from "../context/ThemeContext";
+import ThemeSwitch from "./ThemeSwitch";
 
 export default function Login({ goToSignup }: { goToSignup: () => void }) {
   const { login } = useAuth();
   const [username, setU] = useState("");
   const [password, setP] = useState("");
   const [error, setError] = useState("");
-  const { theme, toggleTheme } = useTheme();
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -22,15 +21,7 @@ export default function Login({ goToSignup }: { goToSignup: () => void }) {
   return (
     <div className="auth-page">
       <form className="auth-container" onSubmit={submit}>
-        <label className="theme-switch auth-theme">
-          <input
-            type="checkbox"
-            checked={theme === "dark"}
-            onChange={toggleTheme}
-            aria-label="Toggle dark mode"
-          />
-          <span className="theme-slider" />
-        </label>
+        <ThemeSwitch className="auth-theme" />
 
         <div className="auth-brand">
           <h1 className="auth-brand-title">

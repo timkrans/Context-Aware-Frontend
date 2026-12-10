@@ -1,8 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="normal">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("theme");
+          var migrated = localStorage.getItem("theme-v3") === "1";
+          var theme = "normal";
+          if (!migrated) {
+            theme = saved === "light" ? "light" : "normal";
+          } else if (saved === "light" || saved === "normal" || saved === "dark") {
+            theme = saved;
+          }
+          document.documentElement.setAttribute("data-theme", theme);
+          localStorage.setItem("theme", theme);
+          localStorage.setItem("theme-v3", "1");
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

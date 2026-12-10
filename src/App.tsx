@@ -5,12 +5,11 @@ import Tabs from "./components/Tabs";
 import { useAuth } from "./context/AuthContext";
 import Chat, { type Message } from "./components/Chat";
 import api from "./api/api";
-import { useTheme } from "./context/ThemeContext";
 import type { Tab } from "./types/tab";
+import ThemeSwitch from "./components/ThemeSwitch";
 
 export default function App() {
   const { accessToken, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [tabID, setTabID] = useState<string | null>(null);
   const [authScreen, setAuthScreen] = useState<"login" | "signup">("login");
   const [history, setHistory] = useState<Message[]>([]);
@@ -70,6 +69,7 @@ export default function App() {
           reloadTabs={loadTabs}
         />
         <div className="sidebar-actions">
+          <ThemeSwitch />
           <button
             className="button-danger"
             type="button"
@@ -82,15 +82,6 @@ export default function App() {
           >
             Logout
           </button>
-          <label className="theme-switch">
-            <input
-              type="checkbox"
-              checked={theme === "dark"}
-              onChange={toggleTheme}
-              aria-label="Toggle dark mode"
-            />
-            <span className="theme-slider" />
-          </label>
         </div>
       </aside>
 
