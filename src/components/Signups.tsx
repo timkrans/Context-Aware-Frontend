@@ -39,10 +39,12 @@ export default function Signup({ goToLogin }: { goToLogin: () => void }) {
           <span className="theme-slider" />
         </label>
 
-        <p className="auth-brand">
-          Context-Aware-<span>AI</span>
-        </p>
-        <h2>Create your account</h2>
+        <div className="auth-brand">
+          <h1 className="auth-brand-title">
+            Context-Aware-<span>AI</span>
+          </h1>
+          <p className="auth-sub">Create your account</p>
+        </div>
 
         {error && <p className="auth-error">{error}</p>}
         {success && <p className="auth-success">{success}</p>}

@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 import api from "../api/api";
+import type { Tab } from "../types/tab";
 
 export default function Tabs({
   tabs,
@@ -7,21 +8,22 @@ export default function Tabs({
   reloadTabs,
   currentTabID,
 }: {
-  tabs: any[];
-  onSelect: (id: number | null) => void;
+  tabs: Tab[];
+  onSelect: (id: string | null) => void;
   reloadTabs: () => void;
-  currentTabID: number | null;
+  currentTabID: string | null;
 }) {
   const [newTab, setNewTab] = useState("");
 
   const createTab = async () => {
     if (!newTab.trim()) return;
-    await api.post("/tabs", { tab_name: newTab });
+    const res = await api.post<Tab>("/tabs", { tab_name: newTab });
     setNewTab("");
-    reloadTabs();
+    await reloadTabs();
+    if (res.data?.id) onSelect(res.data.id);
   };
 
-  const deleteTab = async (id: number) => {
+  const deleteTab = async (id: string) => {
     await api.delete(`/tabs/${id}`);
     reloadTabs();
     if (currentTabID === id) onSelect(null);
@@ -37,33 +39,32 @@ export default function Tabs({
   return (
     <>
       <div className="tab-list">
-        {tabs.map((t, index) => {
-          const tabId = index + 1;
-          const isActive = currentTabID === tabId;
+        {tabs.map((t) => {
+          const isActive = currentTabID === t.id;
           return (
             <div
-              key={tabId}
+              key={t.id}
               className={`tab-item${isActive ? " active" : ""}`}
-              onClick={() => onSelect(tabId)}
+              onClick={() => onSelect(t.id)}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  onSelect(tabId);
+                  onSelect(t.id);
                 }
               }}
             >
-              <span>{t.Name}</span>
+              <span>{t.name}</span>
 
               <span
                 className="tab-delete"
                 onClick={(e) => {
                   e.stopPropagation();
-                  deleteTab(tabId);
+                  deleteTab(t.id);
                 }}
                 role="button"
-                aria-label={`Delete ${t.Name}`}
+                aria-label={`Delete ${t.name}`}
               >
                 ✕
               </span>

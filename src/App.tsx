@@ -2,26 +2,46 @@ import { useState, useEffect } from "react";
 import Login from "./components/Login";
 import Signup from "./components/Signups";
 import Tabs from "./components/Tabs";
-import FileUpload from "./components/FileUpload";
 import { useAuth } from "./context/AuthContext";
-import Chat from "./components/Chat";
+import Chat, { type Message } from "./components/Chat";
 import api from "./api/api";
 import { useTheme } from "./context/ThemeContext";
-
-type Message = { role: "user" | "ai"; text: string };
+import type { Tab } from "./types/tab";
 
 export default function App() {
   const { accessToken, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const [tabID, setTabID] = useState<number | null>(null);
+  const [tabID, setTabID] = useState<string | null>(null);
   const [authScreen, setAuthScreen] = useState<"login" | "signup">("login");
   const [history, setHistory] = useState<Message[]>([]);
-  const [tabs, setTabs] = useState<any[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [tabs, setTabs] = useState<Tab[]>([]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const loadTabs = async () => {
-    const res = await api.get("/tabs");
+    const res = await api.get<Tab[]>("/tabs");
     setTabs(res.data);
+  };
+
+  const selectTab = async (id: string | null) => {
+    setTabID(id);
+    if (id === null) {
+      setHistory([]);
+      setHistoryLoading(false);
+      return;
+    }
+
+    setHistory([]);
+    setHistoryLoading(true);
+    try {
+      const res = await api.get(`/tabs/${id}/history`);
+      const messages = Array.isArray(res.data?.messages) ? res.data.messages : [];
+      setHistory(messages);
+    } catch {
+      setHistory([]);
+    } finally {
+      setHistoryLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -46,10 +66,7 @@ export default function App() {
         <Tabs
           tabs={tabs}
           currentTabID={tabID}
-          onSelect={(id) => {
-            setTabID(id);
-            setHistory([]);
-          }}
+          onSelect={selectTab}
           reloadTabs={loadTabs}
         />
         <div className="sidebar-actions">
@@ -60,6 +77,7 @@ export default function App() {
               logout();
               setHistory([]);
               setTabID(null);
+              setHistoryLoading(false);
             }}
           >
             Logout
@@ -96,8 +114,12 @@ export default function App() {
       <div className="chat-area">
         {tabID ? (
           <div className="chat-panel">
-            <Chat tabID={tabID} history={history} setHistory={setHistory} />
-            <FileUpload tabID={tabID} setHistory={setHistory} />
+            <Chat
+              tabID={tabID}
+              history={history}
+              setHistory={setHistory}
+              historyLoading={historyLoading}
+            />
           </div>
         ) : (
           <div className="chat-window chat-empty">

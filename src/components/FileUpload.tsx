@@ -1,13 +1,12 @@
 import { useId, useState } from "react";
 import api from "../api/api";
-
-type Message = { role: "user" | "ai"; text: string };
+import type { Message } from "./Chat";
 
 export default function FileUpload({
   tabID,
   setHistory,
 }: {
-  tabID: number;
+  tabID: string;
   setHistory: React.Dispatch<React.SetStateAction<Message[]>>;
 }) {
   const [file, setFile] = useState<File | null>(null);
@@ -46,14 +45,13 @@ export default function FileUpload({
     }
   };
 
+  const clearFile = () => {
+    if (uploading) return;
+    setFile(null);
+  };
+
   return (
-    <div className="file-upload">
-      <label
-        className={`file-upload-label${file ? " has-file" : ""}`}
-        htmlFor={inputId}
-      >
-        {file ? file.name : "Choose a file to index…"}
-      </label>
+    <div className={`file-attach${file ? " has-file" : ""}`}>
       <input
         id={inputId}
         className="file-upload-input"
@@ -61,14 +59,50 @@ export default function FileUpload({
         onChange={(e) => setFile(e.target.files?.[0] || null)}
         disabled={uploading}
       />
-      <button
-        className="upload-btn"
-        type="button"
-        onClick={upload}
-        disabled={!file || uploading}
-      >
-        {uploading ? "Uploading…" : "Upload"}
-      </button>
+
+      {!file ? (
+        <label className="file-attach-btn" htmlFor={inputId}>
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path
+              d="M21.44 11.05l-8.49 8.49a5.5 5.5 0 01-7.78-7.78l8.49-8.49a3.5 3.5 0 014.95 4.95l-8.49 8.49a1.5 1.5 0 01-2.12-2.12l7.78-7.78"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Attach file
+        </label>
+      ) : (
+        <div className="file-attach-selected">
+          <span className="file-attach-name" title={file.name}>
+            {file.name}
+          </span>
+          <button
+            type="button"
+            className="file-attach-clear"
+            onClick={clearFile}
+            aria-label="Remove file"
+            disabled={uploading}
+          >
+            ✕
+          </button>
+          <button
+            className="upload-btn"
+            type="button"
+            onClick={upload}
+            disabled={uploading}
+          >
+            {uploading ? "Indexing…" : "Index"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
